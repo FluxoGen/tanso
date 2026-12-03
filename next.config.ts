@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-	serverExternalPackages: ['@consumet/extensions', 'got-scraping'],
+	serverExternalPackages: ['got-scraping'],
 	async headers() {
 		return [
 			{
@@ -32,11 +32,8 @@ const nextConfig: NextConfig = {
 				protocol: 'https',
 				hostname: 's4.anilist.co',
 			},
-			{
-				protocol: 'https',
-				hostname: 'cdn.readdetectiveconan.com',
-			},
 		],
+		unoptimized: true,
 	},
 };
 
