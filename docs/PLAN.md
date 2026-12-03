@@ -281,7 +281,6 @@ The application is a fully functional manga reader powered by MangaDex, AniList,
 
 ### Milestone 22: Provider System Consolidation
 
-
 - **Unified `MangaProvider` interface** — Replaced legacy `ContentProvider` with a standardized interface in `src/providers/types.ts` supporting search, browse, chapters, pages, and health checks.
 - **Provider Registry** — New registry in `src/providers/index.ts` with `getAllProviders()`, `getProvider()`, `getDisplayName()` functions.
 - **Source Aliases (Mythical Theme)** — Display names to protect source identities: Phoenix (MangaDex), Griffin (MangaPill).

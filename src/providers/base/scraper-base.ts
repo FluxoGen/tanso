@@ -56,9 +56,7 @@ export abstract class ScraperBase implements MangaProvider {
 		if (!isNaN(d.getTime())) return d.toISOString();
 
 		const now = new Date();
-		const relativeMatch = raw.match(
-			/(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago/i
-		);
+		const relativeMatch = raw.match(/(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago/i);
 		if (relativeMatch) {
 			const value = parseInt(relativeMatch[1], 10);
 			const unit = relativeMatch[2].toLowerCase();

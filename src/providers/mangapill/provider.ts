@@ -188,11 +188,7 @@ export class MangaPillProvider extends ScraperBase {
 			const title = $(S.mangaInfo.title).text().trim();
 			if (!title) throw this.createError('NOT_FOUND', 'Manga not found');
 
-			const description = $(S.mangaInfo.description)
-				.text()
-				.split('\n')
-				.join(' ')
-				.trim();
+			const description = $(S.mangaInfo.description).text().split('\n').join(' ').trim();
 
 			const statusText = $(S.mangaInfo.status).text();
 			const status = this.mapStatus(statusText);
@@ -222,10 +218,7 @@ export class MangaPillProvider extends ScraperBase {
 			};
 		} catch (error) {
 			if ((error as { code?: string }).code) throw error;
-			throw this.createError(
-				'NETWORK_ERROR',
-				`Failed to get details: ${(error as Error).message}`
-			);
+			throw this.createError('NETWORK_ERROR', `Failed to get details: ${(error as Error).message}`);
 		}
 	}
 
@@ -284,10 +277,7 @@ export class MangaPillProvider extends ScraperBase {
 				pages,
 			};
 		} catch (error) {
-			throw this.createError(
-				'NETWORK_ERROR',
-				`Failed to get pages: ${(error as Error).message}`
-			);
+			throw this.createError('NETWORK_ERROR', `Failed to get pages: ${(error as Error).message}`);
 		}
 	}
 
@@ -309,9 +299,7 @@ export class MangaPillProvider extends ScraperBase {
 		}
 	}
 
-	private mapStatus(
-		text: string
-	): 'ongoing' | 'completed' | 'hiatus' | 'cancelled' | 'unknown' {
+	private mapStatus(text: string): 'ongoing' | 'completed' | 'hiatus' | 'cancelled' | 'unknown' {
 		const s = text.toLowerCase();
 		if (s.includes('ongoing') || s.includes('publishing')) return 'ongoing';
 		if (s.includes('completed') || s.includes('finished')) return 'completed';

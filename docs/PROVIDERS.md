@@ -25,12 +25,12 @@ src/providers/
 
 To protect source identities, we use mythical creature names:
 
-| Internal ID    | Display Name | Description                     |
-| -------------- | ------------ | ------------------------------- |
-| `mangadex`     | Phoenix      | Community-driven, official API  |
+| Internal ID    | Display Name | Description                             |
+| -------------- | ------------ | --------------------------------------- |
+| `mangadex`     | Phoenix      | Community-driven, official API          |
 | `mangapill`    | Griffin      | Alternative source, first-party scraper |
-| `comick`       | Sphinx       | High-quality scans (future)     |
-| `mangakakalot` | Hydra        | Multi-language support (future) |
+| `comick`       | Sphinx       | High-quality scans (future)             |
+| `mangakakalot` | Hydra        | Multi-language support (future)         |
 
 ## Composite IDs
 

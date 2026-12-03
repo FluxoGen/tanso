@@ -816,17 +816,17 @@ The core type representing a manga title.
 
 ### `Chapter` (`src/types/manga.ts`)
 
-| Field                | Type     | Description                                               |
-| -------------------- | -------- | --------------------------------------------------------- | --------------------------------------------- |
-| `id`                 | `string` | Chapter ID (MangaDex UUID or external provider slug)      |
-| `title`              | `string  | null`                                                     | Chapter title (may be null)                   |
-| `chapter`            | `string  | null`                                                     | Chapter number (string, e.g., "24.5")         |
-| `volume`             | `string  | null`                                                     | Volume number                                 |
+| Field                | Type     | Description                                                       |
+| -------------------- | -------- | ----------------------------------------------------------------- | --------------------------------------------- |
+| `id`                 | `string` | Chapter ID (MangaDex UUID or external provider slug)              |
+| `title`              | `string  | null`                                                             | Chapter title (may be null)                   |
+| `chapter`            | `string  | null`                                                             | Chapter number (string, e.g., "24.5")         |
+| `volume`             | `string  | null`                                                             | Volume number                                 |
 | `pages`              | `number` | Number of pages in the chapter (0 = unknown for external sources) |
-| `translatedLanguage` | `string` | Language code (e.g., "en")                                |
-| `publishAt`          | `string` | ISO timestamp of when the chapter was published           |
-| `scanlationGroup`    | `string  | null`                                                     | Name of the group that scanlated this chapter |
-| `source`             | `string` | Provider name: "mangadex", "mangareader", etc.            |
+| `translatedLanguage` | `string` | Language code (e.g., "en")                                        |
+| `publishAt`          | `string` | ISO timestamp of when the chapter was published                   |
+| `scanlationGroup`    | `string  | null`                                                             | Name of the group that scanlated this chapter |
+| `source`             | `string` | Provider name: "mangadex", "mangareader", etc.                    |
 
 ### `MangaSource` (`src/types/manga.ts`)
 
