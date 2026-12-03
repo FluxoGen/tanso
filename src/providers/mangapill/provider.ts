@@ -18,6 +18,7 @@ import type {
 import { ScraperBase } from '../base';
 import { RateLimiter } from '../base';
 import { MANGAPILL_SELECTORS as S } from './selectors';
+import { resolveGenres, resolveStatus, buildFilterParams } from './genres';
 
 const PROVIDER_ID = 'mangapill';
 const BASE_URL = 'https://mangapill.com';
@@ -41,11 +42,11 @@ export class MangaPillProvider extends ScraperBase {
 		name: 'MangaPill',
 		baseUrl: BASE_URL,
 		languages: ['en'],
-		features: ['search', 'browse', 'chapters', 'pages'],
-		rateLimit: { requestsPerMinute: 30 },
+		features: ['search', 'browse', 'chapters', 'pages', 'filters'],
+		rateLimit: { requestsPerMinute: 60 },
 	};
 
-	private limiter = new RateLimiter(30);
+	private limiter = new RateLimiter(60);
 
 	private async fetchLimited(url: string) {
 		await this.limiter.acquire();
@@ -54,9 +55,12 @@ export class MangaPillProvider extends ScraperBase {
 
 	async search(options: SearchOptions): Promise<PaginatedResult<MangaSearchResult>> {
 		try {
-			const $ = await this.fetchLimited(
-				`${BASE_URL}/search?q=${encodeURIComponent(options.query)}`
-			);
+			const genres = options.genres?.length ? await resolveGenres(options.genres) : [];
+			const status = resolveStatus(options.status);
+			const filterQs = buildFilterParams(genres, status);
+			const url = `${BASE_URL}/search?q=${encodeURIComponent(options.query)}${filterQs ? `&${filterQs}` : ''}`;
+
+			const $ = await this.fetchLimited(url);
 
 			const data: MangaSearchResult[] = [];
 
@@ -89,46 +93,92 @@ export class MangaPillProvider extends ScraperBase {
 		}
 	}
 
-	async browse(_options?: BrowseOptions): Promise<PaginatedResult<MangaSearchResult>> {
+	async browse(options?: BrowseOptions): Promise<PaginatedResult<MangaSearchResult>> {
 		try {
-			const $ = await this.fetchLimited(`${BASE_URL}/chapters`);
+			const genres = options?.genres?.length ? await resolveGenres(options.genres) : [];
+			const status = resolveStatus(options?.status);
+			const hasFilters = genres.length > 0 || !!status;
 
-			const seen = new Map<string, MangaSearchResult>();
+			if (hasFilters) {
+				return this.browseWithFilters(genres, status);
+			}
 
-			$(S.recentChapters.container).each((_, el) => {
-				const mangaLinkEl = $(el).find(S.recentChapters.mangaLink);
-				const href = mangaLinkEl.attr('href') ?? '';
-				const id = href.split('/manga/')[1];
-				if (!id || seen.has(id)) return;
-
-				const title = $(el).find(S.recentChapters.mangaTitle).first().text().trim();
-				const coverUrl = $(el).find(S.recentChapters.coverImage).attr('data-src') ?? undefined;
-
-				const timeEl = $(el).find(S.recentChapters.datetime);
-				const updatedAt = this.parseDate(timeEl.attr('datetime') ?? timeEl.text().trim());
-
-				seen.set(id, {
-					id,
-					title,
-					coverUrl,
-					provider: PROVIDER_ID,
-					url: `${BASE_URL}/manga/${id}`,
-					updatedAt,
-				});
-			});
-
-			const data = Array.from(seen.values());
-
-			return {
-				data,
-				page: 1,
-				totalPages: 1,
-				totalItems: data.length,
-				hasNextPage: false,
-			};
+			return this.browseRecentChapters();
 		} catch (error) {
 			throw this.createError('NETWORK_ERROR', `Browse failed: ${(error as Error).message}`);
 		}
+	}
+
+	private async browseRecentChapters(): Promise<PaginatedResult<MangaSearchResult>> {
+		const $ = await this.fetchLimited(`${BASE_URL}/chapters`);
+		const seen = new Map<string, MangaSearchResult>();
+
+		$(S.recentChapters.container).each((_, el) => {
+			const mangaLinkEl = $(el).find(S.recentChapters.mangaLink);
+			const href = mangaLinkEl.attr('href') ?? '';
+			const id = href.split('/manga/')[1];
+			if (!id || seen.has(id)) return;
+
+			const title = $(el).find(S.recentChapters.mangaTitle).first().text().trim();
+			const coverUrl = $(el).find(S.recentChapters.coverImage).attr('data-src') ?? undefined;
+
+			const timeEl = $(el).find(S.recentChapters.datetime);
+			const updatedAt = this.parseDate(timeEl.attr('datetime') ?? timeEl.text().trim());
+
+			seen.set(id, {
+				id,
+				title,
+				coverUrl,
+				provider: PROVIDER_ID,
+				url: `${BASE_URL}/manga/${id}`,
+				updatedAt,
+			});
+		});
+
+		const data = Array.from(seen.values());
+
+		return {
+			data,
+			page: 1,
+			totalPages: 1,
+			totalItems: data.length,
+			hasNextPage: false,
+		};
+	}
+
+	private async browseWithFilters(
+		genres: string[],
+		status?: string
+	): Promise<PaginatedResult<MangaSearchResult>> {
+		const filterQs = buildFilterParams(genres, status);
+		const $ = await this.fetchLimited(`${BASE_URL}/search?q=&${filterQs}`);
+
+		const data: MangaSearchResult[] = [];
+
+		$(S.search.container).each((_, el) => {
+			const linkHref = $(el).find(S.search.link).attr('href') ?? '';
+			const id = linkHref.split('/manga/')[1];
+			if (!id) return;
+
+			const title = $(el).find(S.search.title).first().text().trim();
+			const coverUrl = $(el).find(S.search.image).attr('data-src') ?? undefined;
+
+			data.push({
+				id,
+				title,
+				coverUrl,
+				provider: PROVIDER_ID,
+				url: `${BASE_URL}/manga/${id}`,
+			});
+		});
+
+		return {
+			data,
+			page: 1,
+			totalPages: 1,
+			totalItems: data.length,
+			hasNextPage: false,
+		};
 	}
 
 	async getMangaDetails(mangaId: string): Promise<MangaDetails> {
